@@ -17,13 +17,13 @@ function formatClock(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-/** Small chip saying where the music is playing. Unknown device types get a generic icon. */
-export function DeviceBadge({ type }: { type: string }) {
+/** Small chip saying where the music is playing: the device's own name, or its type if it has none. */
+export function DeviceBadge({ type, name }: { type: string; name: string }) {
   const { label, icon: Icon } = DEVICES[type] ?? { label: 'Device', icon: Cast };
   return (
-    <span className="text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px] tracking-wider uppercase">
-      <Icon size={12} aria-hidden />
-      {label}
+    <span className="text-muted-foreground inline-flex min-w-0 items-center gap-1 font-mono text-[11px] tracking-wider uppercase">
+      <Icon size={12} className="shrink-0" aria-hidden />
+      <span className="max-w-[11rem] truncate">{name || label}</span>
     </span>
   );
 }

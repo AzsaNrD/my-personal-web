@@ -89,7 +89,7 @@ async function currentlyPlaying(): Promise<MusicTrack | null> {
     is_playing: boolean;
     currently_playing_type: string;
     progress_ms: number | null;
-    device: { type: string } | null;
+    device: { type: string; name: string } | null;
     item: SpotifyTrack | null;
   }>('/me/player', NOW_REVALIDATE);
   if (!data?.is_playing || data.currently_playing_type !== 'track' || !data.item) return null;
@@ -99,6 +99,7 @@ async function currentlyPlaying(): Promise<MusicTrack | null> {
       progressMs: data.progress_ms ?? 0,
       durationMs: data.item.duration_ms,
       deviceType: data.device?.type ?? 'Device',
+      deviceName: data.device?.name ?? '',
     },
   };
 }

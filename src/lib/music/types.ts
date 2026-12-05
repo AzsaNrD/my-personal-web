@@ -17,8 +17,10 @@ export type MusicPlayback = {
   /** Position when the state was read. The UI ticks forward from here until the next poll. */
   progressMs: number;
   durationMs: number;
-  /** Spotify's device type, such as "Computer" or "Smartphone". The device name is not exposed. */
+  /** Spotify's device type, such as "Computer" or "Smartphone". Picks the icon. */
   deviceType: string;
+  /** The name the device gives itself. Public once shown, so it is the owner's call to rename it. */
+  deviceName: string;
 };
 
 /** `playcount` is null when the provider only ranks tracks (Spotify). */

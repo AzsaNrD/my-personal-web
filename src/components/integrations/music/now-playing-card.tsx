@@ -94,7 +94,9 @@ export function NowPlayingCard({
                 last played
               </span>
             )}
-            {track.playback ? <DeviceBadge type={track.playback.deviceType} /> : null}
+            {track.playback ? (
+              <DeviceBadge type={track.playback.deviceType} name={track.playback.deviceName} />
+            ) : null}
             {track.nowPlaying ? (
               <UpdatedAgo at={updatedAt} className="sm:ml-auto" />
             ) : (
