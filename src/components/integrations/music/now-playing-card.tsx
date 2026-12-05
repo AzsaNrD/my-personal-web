@@ -23,6 +23,7 @@ export function NowPlayingCard({
   const {
     data: { track, unavailable },
     updatedAt,
+    refresh,
   } = usePolledFetchState<NowResponse>(
     '/api/music/now',
     { track: initialTrack, unavailable: initialUnavailable },
@@ -115,7 +116,11 @@ export function NowPlayingCard({
             {track.album ? ` · ${track.album}` : ''}
           </p>
           {track.playback ? (
-            <ProgressBar key={`${track.url}-${updatedAt}`} playback={track.playback} />
+            <ProgressBar
+              key={`${track.url}-${updatedAt}`}
+              playback={track.playback}
+              onEnd={refresh}
+            />
           ) : null}
         </div>
         <ExternalLink size={16} className="text-muted-foreground relative shrink-0" aria-hidden />

@@ -3,7 +3,7 @@ import type { MusicProvider, MusicTrack, TopTracks } from '@/lib/music/types';
 const API_URL = 'https://api.spotify.com/v1';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
 
-const NOW_REVALIDATE = 15;
+const NOW_REVALIDATE = 5;
 const RECENT_REVALIDATE = 30;
 const TOP_REVALIDATE = 1800;
 

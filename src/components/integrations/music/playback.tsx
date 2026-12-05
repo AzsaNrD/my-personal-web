@@ -28,12 +28,16 @@ export function DeviceBadge({ type, name }: { type: string; name: string }) {
   );
 }
 
+/** Wait this long past the end of the track before asking again, so Spotify has moved on. */
+const END_GRACE_MS = 1500;
+
 /**
  * Bar that moves on its own between polls. It starts from the position the server read and ticks
  * once a second, so it can drift by a few seconds until the next poll corrects it. Mount it with a
- * new `key` per poll so each fresh sample restarts the count.
+ * new `key` per poll so each fresh sample restarts the count. When the track should have ended it
+ * calls `onEnd` once; if the answer still shows the old track, the new sample re-arms this timer.
  */
-export function ProgressBar({ playback }: { playback: MusicPlayback }) {
+export function ProgressBar({ playback, onEnd }: { playback: MusicPlayback; onEnd: () => void }) {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
@@ -43,6 +47,12 @@ export function ProgressBar({ playback }: { playback: MusicPlayback }) {
   }, []);
 
   const { progressMs, durationMs } = playback;
+
+  useEffect(() => {
+    const id = setTimeout(onEnd, Math.max(0, durationMs - progressMs) + END_GRACE_MS);
+    return () => clearTimeout(id);
+  }, [progressMs, durationMs, onEnd]);
+
   const position = Math.min(progressMs + elapsed, durationMs);
 
   return (

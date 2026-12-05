@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { getNowPlaying } from '@/lib/music';
 import type { NowResponse } from '@/lib/music/types';
 
-export const revalidate = 30;
+// Not cached at this level: the card asks again the moment a track ends and needs the new one.
+// Spotify's own answer is still cached for a few seconds inside the provider.
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
