@@ -1,21 +1,13 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { LastfmTrack } from '@/lib/integrations/lastfm';
+import type { MusicTrack, RecentResponse } from '@/lib/music/types';
 import { usePolledFetch } from '@/lib/hooks/use-polled-fetch';
-import { LASTFM_POLL_INTERVAL_MS } from '@/lib/constants';
+import { MUSIC_POLL_INTERVAL_MS } from '@/lib/constants';
 import { formatRelative } from '@/lib/utils';
-import { lastfmThumb } from '@/lib/lastfm-image';
+import { coverThumb } from '@/lib/cover-thumb';
 import { LoadingImage } from '@/components/ui/loading-image';
 import { CoverFallback } from '@/components/ui/cover-fallback';
-
-type SerializedTrack = Omit<LastfmTrack, 'playedAt'> & { playedAt: string | null };
-
-function deserialize(t: SerializedTrack): LastfmTrack {
-  return { ...t, playedAt: t.playedAt ? new Date(t.playedAt) : null };
-}
-
-type Response = { tracks: SerializedTrack[] };
 
 /**
  * Cover wall of recent plays. `limit` is the number of tracks fetched; the first one is dropped
@@ -24,29 +16,30 @@ type Response = { tracks: SerializedTrack[] };
  */
 export function RecentTracksList({
   initialTracks,
+  unavailable: initialUnavailable = false,
   limit,
 }: {
-  initialTracks: LastfmTrack[];
+  initialTracks: MusicTrack[];
+  unavailable?: boolean;
   limit: number;
 }) {
-  const initialData = useMemo<Response>(
-    () => ({
-      tracks: initialTracks.map((t) => ({
-        ...t,
-        playedAt: t.playedAt ? t.playedAt.toISOString() : null,
-      })),
-    }),
-    [initialTracks],
+  const initialData = useMemo<RecentResponse>(
+    () => ({ tracks: initialTracks, unavailable: initialUnavailable }),
+    [initialTracks, initialUnavailable],
   );
-  const data = usePolledFetch<Response>(
-    `/api/lastfm/recent?limit=${limit}`,
+  const data = usePolledFetch<RecentResponse>(
+    `/api/music/recent?limit=${limit}`,
     initialData,
-    LASTFM_POLL_INTERVAL_MS,
+    MUSIC_POLL_INTERVAL_MS,
   );
-  const tracks = useMemo(() => data.tracks.slice(1).map(deserialize), [data.tracks]);
+  const tracks = useMemo(() => data.tracks.slice(1), [data.tracks]);
 
   if (!tracks.length) {
-    return <p className="text-muted-foreground text-sm">No recent tracks.</p>;
+    return (
+      <p className="text-muted-foreground text-sm">
+        {data.unavailable ? 'Music data is unavailable right now.' : 'No recent tracks.'}
+      </p>
+    );
   }
 
   return (
@@ -62,7 +55,7 @@ export function RecentTracksList({
           >
             {t.image ? (
               <LoadingImage
-                src={lastfmThumb(t.image, '174s')}
+                src={coverThumb(t.image, '174s')}
                 alt=""
                 width={174}
                 height={174}
@@ -83,7 +76,11 @@ export function RecentTracksList({
                 suppressHydrationWarning
                 className="block truncate font-mono text-[11px] leading-tight text-white/70"
               >
-                {t.nowPlaying ? 'now' : t.playedAt ? formatRelative(t.playedAt) : t.artist}
+                {t.nowPlaying
+                  ? 'now'
+                  : t.playedAt
+                    ? formatRelative(new Date(t.playedAt))
+                    : t.artist}
               </span>
             </span>
           </a>

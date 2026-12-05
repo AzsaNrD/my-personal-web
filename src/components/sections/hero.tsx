@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Marquee } from '@/components/ui/marquee';
 import { Tilt } from '@/components/ui/tilt';
 import { Typewriter } from '@/components/ui/typewriter';
-import { NowPlaying } from '@/components/integrations/lastfm/now-playing';
+import { NowPlaying } from '@/components/integrations/music/now-playing';
 import { HeroName } from '@/components/sections/hero-name';
 import { experience } from '@/lib/data/experience';
 import { projects } from '@/lib/data/projects';

@@ -1,25 +1,24 @@
 'use client';
 
 import { Disc3, Music2 } from 'lucide-react';
-import type { LastfmTrack } from '@/lib/integrations/lastfm';
+import type { MusicTrack, NowResponse } from '@/lib/music/types';
 import { usePolledFetch } from '@/lib/hooks/use-polled-fetch';
-import { LASTFM_POLL_INTERVAL_MS } from '@/lib/constants';
+import { MUSIC_POLL_INTERVAL_MS } from '@/lib/constants';
 import { cn, formatRelative } from '@/lib/utils';
-import { lastfmThumb } from '@/lib/lastfm-image';
+import { coverThumb } from '@/lib/cover-thumb';
 import { Equalizer } from '@/components/ui/equalizer';
 import { LoadingImage } from '@/components/ui/loading-image';
 
-type Response = { track: LastfmTrack | null } | null;
+type Response = NowResponse | null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function NowPlaying() {
-  const data = usePolledFetch<Response>('/api/lastfm/now', null, LASTFM_POLL_INTERVAL_MS, {
+  const data = usePolledFetch<Response>('/api/music/now', null, MUSIC_POLL_INTERVAL_MS, {
     fetchOnMount: true,
   });
 
   const track = data?.track ?? null;
-  // playedAt is a Date on the server but an ISO string once it has crossed the API.
   const playedAt = track?.playedAt ? new Date(track.playedAt) : null;
   const isStale =
     !track?.nowPlaying && playedAt !== null && Date.now() - playedAt.getTime() > DAY_MS;
@@ -45,7 +44,7 @@ function NowPlayingContent({
   playedAt,
 }: {
   data: Response;
-  track: LastfmTrack | null;
+  track: MusicTrack | null;
   playedAt: Date | null;
 }) {
   if (data === null) {
@@ -53,7 +52,9 @@ function NowPlayingContent({
   }
   if (!track) {
     return (
-      <span className="text-muted-foreground/80 tracking-wider uppercase">No recent track</span>
+      <span className="text-muted-foreground/80 tracking-wider uppercase">
+        {data.unavailable ? 'Music unavailable' : 'No recent track'}
+      </span>
     );
   }
 
@@ -83,7 +84,7 @@ function NowPlayingContent({
         >
           {track.image ? (
             <LoadingImage
-              src={lastfmThumb(track.image, '64s')}
+              src={coverThumb(track.image, '64s')}
               alt={`${track.name} cover`}
               width={track.nowPlaying ? 24 : 20}
               height={track.nowPlaying ? 24 : 20}

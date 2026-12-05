@@ -2,33 +2,37 @@
 
 import { ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { lastfmThumb } from '@/lib/lastfm-image';
+import { coverThumb } from '@/lib/cover-thumb';
 import { Visualizer } from '@/components/ui/visualizer';
-import type { LastfmTrack } from '@/lib/integrations/lastfm';
+import type { MusicTrack, NowResponse } from '@/lib/music/types';
 import { usePolledFetchState } from '@/lib/hooks/use-polled-fetch';
-import { LASTFM_POLL_INTERVAL_MS } from '@/lib/constants';
+import { MUSIC_POLL_INTERVAL_MS } from '@/lib/constants';
 import { LoadingImage } from '@/components/ui/loading-image';
 import { CoverFallback } from '@/components/ui/cover-fallback';
 import { UpdatedAgo } from '@/components/ui/updated-ago';
 import { Tilt } from '@/components/ui/tilt';
 
-type Response = { track: LastfmTrack | null };
-
-export function NowPlayingCard({ initialTrack }: { initialTrack: LastfmTrack | null }) {
+export function NowPlayingCard({
+  initialTrack,
+  unavailable: initialUnavailable = false,
+}: {
+  initialTrack: MusicTrack | null;
+  unavailable?: boolean;
+}) {
   const {
-    data: { track },
+    data: { track, unavailable },
     updatedAt,
-  } = usePolledFetchState<Response>(
-    '/api/lastfm/now',
-    { track: initialTrack },
-    LASTFM_POLL_INTERVAL_MS,
+  } = usePolledFetchState<NowResponse>(
+    '/api/music/now',
+    { track: initialTrack, unavailable: initialUnavailable },
+    MUSIC_POLL_INTERVAL_MS,
     { fetchOnMount: true },
   );
 
   if (!track) {
     return (
       <p className="text-muted-foreground border-border rounded-xl border border-dashed p-6 text-sm">
-        No recent track found.
+        {unavailable ? 'Music data is unavailable right now.' : 'No recent track found.'}
       </p>
     );
   }
@@ -61,7 +65,7 @@ export function NowPlayingCard({ initialTrack }: { initialTrack: LastfmTrack | n
         >
           {track.image ? (
             <LoadingImage
-              src={lastfmThumb(track.image, '174s')}
+              src={coverThumb(track.image, '174s')}
               alt={`${track.name} cover`}
               width={80}
               height={80}

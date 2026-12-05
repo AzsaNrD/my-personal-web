@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
 import { Crown, Music2 } from 'lucide-react';
-import { getNowPlaying, getRecentTracks, getTopTracks } from '@/lib/integrations/lastfm';
-import { NowPlayingCard } from '@/components/integrations/lastfm/now-playing-card';
-import { RecentTracksList } from '@/components/integrations/lastfm/recent-tracks-list';
+import { getNowPlaying, getRecentTracks, getTopTracks } from '@/lib/music';
+import { NowPlayingCard } from '@/components/integrations/music/now-playing-card';
+import { RecentTracksList } from '@/components/integrations/music/recent-tracks-list';
 import { LoadingImage } from '@/components/ui/loading-image';
 import { CoverFallback } from '@/components/ui/cover-fallback';
 import { BlockHeading, SubLabel } from '@/components/layouts/block-heading';
 import { cn } from '@/lib/utils';
-import { lastfmThumb } from '@/lib/lastfm-image';
+import { coverThumb } from '@/lib/cover-thumb';
 
 function TrackRow({
   rank,
@@ -65,15 +65,16 @@ function TrackRow({
 
 async function NowPlayingIsland() {
   let track: Awaited<ReturnType<typeof getNowPlaying>> = null;
+  let unavailable = false;
   try {
     track = await getNowPlaying();
-  } catch (error) {
-    console.error('[music/now-playing-island]', error);
+  } catch {
+    unavailable = true; // The provider chain has already logged why.
   }
-  return <NowPlayingCard initialTrack={track} />;
+  return <NowPlayingCard initialTrack={track} unavailable={unavailable} />;
 }
 
-type TopTrack = Awaited<ReturnType<typeof getTopTracks>>[number];
+type TopTrack = Awaited<ReturnType<typeof getTopTracks>>['tracks'][number];
 
 function Cover({
   image,
@@ -89,7 +90,7 @@ function Cover({
   if (image) {
     return (
       <LoadingImage
-        src={lastfmThumb(image, '174s')}
+        src={coverThumb(image, '174s')}
         alt=""
         width={72}
         height={72}
@@ -129,7 +130,11 @@ function TopTrackFirst({ track }: { track: TopTrack }) {
         </div>
         <div className="shrink-0 text-right">
           <p className="font-display text-gradient text-3xl leading-none font-bold">01</p>
-          <p className="text-muted-foreground mt-1.5 font-mono text-xs">{track.playcount}× plays</p>
+          {track.playcount === null ? null : (
+            <p className="text-muted-foreground mt-1.5 font-mono text-xs">
+              {track.playcount}× plays
+            </p>
+          )}
         </div>
       </a>
     </li>
@@ -164,22 +169,42 @@ function TopTrackPodium({ track, rank }: { track: TopTrack; rank: 2 | 3 }) {
           </p>
           <p className="text-muted-foreground truncate text-xs">{track.artist}</p>
         </div>
-        <span className="text-muted-foreground shrink-0 font-mono text-xs">{track.playcount}×</span>
+        {track.playcount === null ? null : (
+          <span className="text-muted-foreground shrink-0 font-mono text-xs">
+            {track.playcount}×
+          </span>
+        )}
       </a>
     </li>
   );
 }
 
 async function TopTracks() {
-  let tracks: Awaited<ReturnType<typeof getTopTracks>> = [];
+  let top: Awaited<ReturnType<typeof getTopTracks>> | null = null;
   try {
-    tracks = await getTopTracks('7day', 5);
-  } catch (error) {
-    console.error('[music/top-tracks]', error);
+    top = await getTopTracks(5);
+  } catch {
+    // The provider chain has already logged why.
   }
-  if (!tracks.length) {
-    return <p className="text-muted-foreground text-sm">No top tracks yet.</p>;
+  if (!top?.tracks.length) {
+    return (
+      <>
+        <SubLabel>Top tracks</SubLabel>
+        <p className="text-muted-foreground text-sm">
+          {top ? 'No top tracks yet.' : 'Music data is unavailable right now.'}
+        </p>
+      </>
+    );
   }
+  return (
+    <>
+      <SubLabel>Top tracks · {top.period}</SubLabel>
+      <TopTrackList tracks={top.tracks} />
+    </>
+  );
+}
+
+function TopTrackList({ tracks }: { tracks: TopTrack[] }) {
   return (
     <ul className="space-y-2.5 [&>li:nth-child(n+4)]:max-sm:hidden">
       {tracks.map((t, i) => {
@@ -194,7 +219,7 @@ async function TopTracks() {
             artist={t.artist}
             url={t.url}
             image={t.image}
-            meta={`${t.playcount}×`}
+            meta={t.playcount === null ? undefined : `${t.playcount}×`}
           />
         );
       })}
@@ -204,12 +229,15 @@ async function TopTracks() {
 
 async function RecentTracksIsland() {
   let tracks: Awaited<ReturnType<typeof getRecentTracks>> = [];
+  let unavailable = false;
   try {
     tracks = await getRecentTracks(RECENT_TILES + 1);
-  } catch (error) {
-    console.error('[music/recent-tracks-island]', error);
+  } catch {
+    unavailable = true; // The provider chain has already logged why.
   }
-  return <RecentTracksList initialTracks={tracks} limit={RECENT_TILES + 1} />;
+  return (
+    <RecentTracksList initialTracks={tracks} unavailable={unavailable} limit={RECENT_TILES + 1} />
+  );
 }
 
 const RECENT_TILES = 9;
@@ -249,8 +277,14 @@ export function Music() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10 [&>*]:min-w-0">
         <div>
-          <SubLabel>Top tracks · last 7 days</SubLabel>
-          <Suspense fallback={<Skeleton rows={5} />}>
+          <Suspense
+            fallback={
+              <>
+                <SubLabel>Top tracks</SubLabel>
+                <Skeleton rows={5} />
+              </>
+            }
+          >
             <TopTracks />
           </Suspense>
         </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getRecentTracks } from '@/lib/integrations/lastfm';
+import { getRecentTracks } from '@/lib/music';
+import type { RecentResponse } from '@/lib/music/types';
 
 export const revalidate = 30;
 
@@ -11,8 +12,8 @@ export async function GET(req: NextRequest) {
     const raw = Number(req.nextUrl.searchParams.get('limit'));
     const limit = Number.isFinite(raw) && raw > 0 ? Math.min(raw, MAX_LIMIT) : DEFAULT_LIMIT;
     const tracks = await getRecentTracks(limit);
-    return NextResponse.json({ tracks });
+    return NextResponse.json<RecentResponse>({ tracks });
   } catch {
-    return NextResponse.json({ tracks: [] }, { status: 200 });
+    return NextResponse.json<RecentResponse>({ tracks: [], unavailable: true }, { status: 503 });
   }
 }
