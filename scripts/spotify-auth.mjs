@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 
 const PORT = 8888;
 const REDIRECT_URI = `http://127.0.0.1:${PORT}/callback`;
-const SCOPES = 'user-read-currently-playing user-read-recently-played user-top-read';
+const SCOPES = 'user-read-playback-state user-read-recently-played user-top-read';
 const ENV_FILE = '.env.local';
 const TIMEOUT_MS = 5 * 60 * 1000;
 

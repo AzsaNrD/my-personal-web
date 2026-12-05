@@ -9,6 +9,7 @@ const TOP_REVALIDATE = 1800;
 
 type SpotifyTrack = {
   name: string;
+  duration_ms: number;
   artists: { name: string }[];
   album: { name: string; images: { url: string; width: number | null }[] };
   external_urls?: { spotify?: string };
@@ -82,14 +83,24 @@ function normalize(raw: SpotifyTrack, playedAt: string | null, nowPlaying = fals
   };
 }
 
+/** `/me/player` (not `/currently-playing`) is the one that reports the device. Needs user-read-playback-state. */
 async function currentlyPlaying(): Promise<MusicTrack | null> {
   const data = await spotifyFetch<{
     is_playing: boolean;
     currently_playing_type: string;
+    progress_ms: number | null;
+    device: { type: string } | null;
     item: SpotifyTrack | null;
-  }>('/me/player/currently-playing', NOW_REVALIDATE);
+  }>('/me/player', NOW_REVALIDATE);
   if (!data?.is_playing || data.currently_playing_type !== 'track' || !data.item) return null;
-  return normalize(data.item, null, true);
+  return {
+    ...normalize(data.item, null, true),
+    playback: {
+      progressMs: data.progress_ms ?? 0,
+      durationMs: data.item.duration_ms,
+      deviceType: data.device?.type ?? 'Device',
+    },
+  };
 }
 
 async function recentlyPlayed(limit: number): Promise<MusicTrack[]> {

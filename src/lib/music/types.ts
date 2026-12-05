@@ -8,6 +8,17 @@ export type MusicTrack = {
   nowPlaying: boolean;
   /** ISO timestamp. Null while the track is playing, or when the source gives no time. */
   playedAt: string | null;
+  /** Set only while the track is playing and the provider knows the live state. */
+  playback?: MusicPlayback;
+};
+
+/** Live state of the track playing right now. Only Spotify reports it. */
+export type MusicPlayback = {
+  /** Position when the state was read. The UI ticks forward from here until the next poll. */
+  progressMs: number;
+  durationMs: number;
+  /** Spotify's device type, such as "Computer" or "Smartphone". The device name is not exposed. */
+  deviceType: string;
 };
 
 /** `playcount` is null when the provider only ranks tracks (Spotify). */

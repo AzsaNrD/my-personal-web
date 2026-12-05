@@ -1,3 +1,4 @@
+import { unstable_rethrow } from 'next/navigation';
 import { lastfm } from '@/lib/music/lastfm';
 import { spotify } from '@/lib/music/spotify';
 import type { MusicProvider } from '@/lib/music/types';
@@ -32,6 +33,7 @@ async function fromFirstWorking<T>(read: (provider: MusicProvider) => Promise<T>
     try {
       return await read(provider);
     } catch (error) {
+      unstable_rethrow(error); // Next's own signals (e.g. a dynamic render) are not provider failures.
       lastError = error;
       console.error(`[music/${provider.name}]`, error);
     }

@@ -9,6 +9,7 @@ import { usePolledFetchState } from '@/lib/hooks/use-polled-fetch';
 import { MUSIC_POLL_INTERVAL_MS } from '@/lib/constants';
 import { LoadingImage } from '@/components/ui/loading-image';
 import { CoverFallback } from '@/components/ui/cover-fallback';
+import { DeviceBadge, ProgressBar } from '@/components/integrations/music/playback';
 import { UpdatedAgo } from '@/components/ui/updated-ago';
 import { Tilt } from '@/components/ui/tilt';
 
@@ -93,6 +94,7 @@ export function NowPlayingCard({
                 last played
               </span>
             )}
+            {track.playback ? <DeviceBadge type={track.playback.deviceType} /> : null}
             {track.nowPlaying ? (
               <UpdatedAgo at={updatedAt} className="sm:ml-auto" />
             ) : (
@@ -110,6 +112,9 @@ export function NowPlayingCard({
             {track.artist}
             {track.album ? ` · ${track.album}` : ''}
           </p>
+          {track.playback ? (
+            <ProgressBar key={`${track.url}-${updatedAt}`} playback={track.playback} />
+          ) : null}
         </div>
         <ExternalLink size={16} className="text-muted-foreground relative shrink-0" aria-hidden />
       </a>

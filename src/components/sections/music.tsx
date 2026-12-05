@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { Crown, Music2 } from 'lucide-react';
 import { getNowPlaying, getRecentTracks, getTopTracks } from '@/lib/music';
 import { NowPlayingCard } from '@/components/integrations/music/now-playing-card';
@@ -68,7 +69,8 @@ async function NowPlayingIsland() {
   let unavailable = false;
   try {
     track = await getNowPlaying();
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     unavailable = true; // The provider chain has already logged why.
   }
   return <NowPlayingCard initialTrack={track} unavailable={unavailable} />;
@@ -183,8 +185,8 @@ async function TopTracks() {
   let top: Awaited<ReturnType<typeof getTopTracks>> | null = null;
   try {
     top = await getTopTracks(5);
-  } catch {
-    // The provider chain has already logged why.
+  } catch (error) {
+    unstable_rethrow(error); // Otherwise the provider chain has already logged why.
   }
   if (!top?.tracks.length) {
     return (
@@ -232,7 +234,8 @@ async function RecentTracksIsland() {
   let unavailable = false;
   try {
     tracks = await getRecentTracks(RECENT_TILES + 1);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     unavailable = true; // The provider chain has already logged why.
   }
   return (
