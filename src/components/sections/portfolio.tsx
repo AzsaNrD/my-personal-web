@@ -7,6 +7,10 @@ import { Tilt } from '@/components/ui/tilt';
 import { projects } from '@/lib/data/projects';
 import { cn } from '@/lib/utils';
 
+// The first project leads full width; the rest share rows of three when they divide evenly, else two.
+const restCount = projects.length - 1;
+const threeUp = restCount % 3 === 0;
+
 export function Portfolio() {
   return (
     <section id="portfolio" className="scroll-mt-20 py-14" aria-labelledby="portfolio-heading">
@@ -20,35 +24,57 @@ export function Portfolio() {
         />
       </FadeIn>
 
-      <ol className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 [&>*]:min-w-0">
+      <ol
+        className={cn(
+          'mt-10 grid grid-cols-1 gap-5 [&>*]:min-w-0',
+          threeUp ? 'md:grid-cols-3' : 'md:grid-cols-2',
+        )}
+      >
         {projects.map((project, idx) => {
-          // Only an odd count needs a full-width lead card; an even count pairs up cleanly.
-          const featured = idx === 0 && projects.length % 2 === 1;
+          const featured = idx === 0;
           return (
-            <li key={project.slug} className={cn(featured && 'md:col-span-2')}>
-              <FadeIn delay={(idx % 2) * 0.08} className="h-full">
+            <li
+              key={project.slug}
+              className={cn(featured && (threeUp ? 'md:col-span-3' : 'md:col-span-2'))}
+            >
+              <FadeIn delay={featured ? 0 : ((idx - 1) % 3) * 0.08} className="h-full">
                 <Tilt max={2.5} className="h-full">
                   <Link
                     href={`/portfolio/${project.slug}`}
                     className={cn(
                       'hud-panel hud-corners group flex h-full flex-col gap-5 p-4 outline-none sm:p-5',
-                      featured && 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-8',
+                      featured && 'md:grid md:grid-cols-[1.15fr_1fr] md:items-center md:gap-8',
                     )}
                   >
                     <div className="relative overflow-hidden">
                       <ProjectPreview
                         project={project}
                         size="lg"
+                        sizes={
+                          featured
+                            ? '(min-width: 768px) 470px, calc(100vw - 3rem)'
+                            : '(min-width: 768px) 280px, calc(100vw - 3rem)'
+                        }
                         className="transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col">
+                      {featured ? (
+                        <p className="text-primary mb-3 font-mono text-[11px] tracking-[0.22em] uppercase">
+                          Featured project
+                        </p>
+                      ) : null}
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-foreground group-hover:text-primary font-display text-xl font-semibold transition-colors [word-spacing:0.14em] sm:text-2xl">
+                        <h3
+                          className={cn(
+                            'text-foreground group-hover:text-primary font-display font-semibold transition-colors [word-spacing:0.14em]',
+                            featured ? 'text-2xl sm:text-3xl' : 'text-xl',
+                          )}
+                        >
                           <span
                             aria-hidden
-                            className="text-primary/70 mr-2.5 align-middle font-mono text-xs font-medium tracking-widest"
+                            className="text-primary mr-2.5 align-middle font-mono text-xs font-medium tracking-widest"
                           >
                             {String(idx + 1).padStart(2, '0')}
                           </span>
@@ -61,7 +87,12 @@ export function Portfolio() {
                         />
                       </div>
 
-                      <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                      <p
+                        className={cn(
+                          'text-muted-foreground mt-2 leading-relaxed',
+                          featured ? 'text-base' : 'text-sm',
+                        )}
+                      >
                         {project.description}
                       </p>
 
@@ -69,7 +100,7 @@ export function Portfolio() {
                         {project.tags.map((tag) => (
                           <li
                             key={tag}
-                            className="border-primary/25 text-primary/90 bg-primary/5 border px-2 py-0.5 font-mono text-xs"
+                            className="border-primary/25 text-primary bg-primary/5 border px-2 py-0.5 font-mono text-xs"
                           >
                             {tag}
                           </li>

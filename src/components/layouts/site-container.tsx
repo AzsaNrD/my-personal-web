@@ -17,7 +17,7 @@ export function useSection(): string {
 /** Home gets the widest canvas, dashboard-style pages a wide one; reading pages keep the narrow column. */
 export function containerWidth(section: string) {
   if (section === '') return 'max-w-6xl';
-  if (['misc', 'pay', 'kuliah', 'guestbook'].includes(section)) return 'max-w-5xl';
+  if (['misc', 'pay', 'kuliah', 'guestbook', 'portfolio'].includes(section)) return 'max-w-5xl';
   return 'max-w-3xl';
 }
 
