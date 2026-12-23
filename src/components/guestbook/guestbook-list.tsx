@@ -1,6 +1,11 @@
 import { MessageSquareText } from 'lucide-react';
 import { GithubIcon, DiscordIcon, GoogleIcon } from '@/components/ui/brand-icons';
-import { getDeletedEntries, getGuestbookEntries, getPendingEntries } from '@/lib/db/guestbook';
+import {
+  countGuestbookEntries,
+  getDeletedEntries,
+  getGuestbookEntries,
+  getPendingEntries,
+} from '@/lib/db/guestbook';
 import type { Guestbook } from '@/lib/db/schema';
 import { auth } from '@/lib/auth';
 import { getGuestKey } from '@/lib/guestbook-guest';
@@ -9,6 +14,7 @@ import { formatDateTime, formatRelative } from '@/lib/utils';
 import { LoadingImage } from '@/components/ui/loading-image';
 import { CoverFallback } from '@/components/ui/cover-fallback';
 import { MessagesHeading } from '@/components/guestbook/messages-heading';
+import { GuestbookPagination } from '@/components/guestbook/guestbook-pagination';
 import { ApproveButton } from './approve-button';
 import { DeleteButton } from './delete-button';
 
@@ -100,18 +106,22 @@ function EntryItem({
   );
 }
 
-export async function GuestbookList() {
+export const GUESTBOOK_PAGE_SIZE = 20;
+
+export async function GuestbookList({ page: requestedPage }: { page: number }) {
   const session = await auth();
   const signedInKey = userKey(session?.user?.provider, session?.user?.providerAccountId);
   const isOwnerSession = isOwnerKey(signedInKey);
   const currentKey = signedInKey ?? (await getGuestKey());
 
+  let total: number;
+  let page: number;
   let entries: Guestbook[];
   let pending: Guestbook[];
   let deleted: Guestbook[];
   try {
-    [entries, pending, deleted] = await Promise.all([
-      getGuestbookEntries(),
+    [total, pending, deleted] = await Promise.all([
+      countGuestbookEntries(),
       isOwnerSession
         ? getPendingEntries()
         : currentKey?.startsWith('guest:')
@@ -119,6 +129,9 @@ export async function GuestbookList() {
           : Promise.resolve([]),
       isOwnerSession ? getDeletedEntries() : Promise.resolve([]),
     ]);
+    // A page past the end (an old link after deletions) shows the last page instead of an empty list.
+    page = Math.min(requestedPage, Math.max(1, Math.ceil(total / GUESTBOOK_PAGE_SIZE)));
+    entries = await getGuestbookEntries(GUESTBOOK_PAGE_SIZE, (page - 1) * GUESTBOOK_PAGE_SIZE);
   } catch (error) {
     console.error('[guestbook-list]', error);
     return (
@@ -130,9 +143,10 @@ export async function GuestbookList() {
 
   return (
     <div className="space-y-6">
-      <MessagesHeading count={entries.length} />
+      <MessagesHeading count={total} />
 
-      {pending.length > 0 && (
+      {/* Review queues sit above the newest messages, so later pages leave them out. */}
+      {page === 1 && pending.length > 0 && (
         <section aria-label="Messages waiting for approval">
           <p className="text-muted-foreground font-mono text-[11px] tracking-wider uppercase">
             {isOwnerSession
@@ -172,7 +186,9 @@ export async function GuestbookList() {
         </ul>
       )}
 
-      {deleted.length > 0 && (
+      <GuestbookPagination page={page} totalPages={Math.ceil(total / GUESTBOOK_PAGE_SIZE)} />
+
+      {page === 1 && deleted.length > 0 && (
         <details className="border-border rounded-xl border border-dashed p-4">
           <summary className="text-muted-foreground cursor-pointer font-mono text-[11px] tracking-wider uppercase">
             Deleted messages, only you can see these ({deleted.length})

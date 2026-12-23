@@ -2,13 +2,22 @@ import { and, count, desc, eq, gt, isNotNull, isNull } from 'drizzle-orm';
 import { getDb } from './index';
 import { guestbook, type Guestbook, type NewGuestbook } from './schema';
 
-export async function getGuestbookEntries(limit = 100): Promise<Guestbook[]> {
+const visible = () => and(isNull(guestbook.deletedAt), eq(guestbook.status, 'approved'));
+
+/** One page of approved entries, newest first. */
+export async function getGuestbookEntries(limit: number, offset = 0): Promise<Guestbook[]> {
   return getDb()
     .select()
     .from(guestbook)
-    .where(and(isNull(guestbook.deletedAt), eq(guestbook.status, 'approved')))
-    .orderBy(desc(guestbook.createdAt))
-    .limit(limit);
+    .where(visible())
+    .orderBy(desc(guestbook.createdAt), desc(guestbook.id))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function countGuestbookEntries(): Promise<number> {
+  const [row] = await getDb().select({ n: count() }).from(guestbook).where(visible());
+  return row?.n ?? 0;
 }
 
 /** Pending entries for the owner (no userId) or for one guest (their own key). */

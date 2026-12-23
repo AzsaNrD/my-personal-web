@@ -15,8 +15,18 @@ export const metadata: Metadata = {
     'A little corner for visitors to leave a message, share feedback, or just say hi. No account needed.',
 };
 
-export default async function GuestbookPage() {
-  const session = await auth();
+/** `?page=` as a whole number of at least 1; anything else is page 1. */
+function parsePage(value: string | string[] | undefined) {
+  const n = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(n) && n > 1 ? n : 1;
+}
+
+export default async function GuestbookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const [session, { page }] = await Promise.all([auth(), searchParams]);
   const user = session?.user;
 
   return (
@@ -77,8 +87,8 @@ export default async function GuestbookPage() {
         </div>
       </div>
 
-      <Suspense fallback={<GuestbookListSkeleton />}>
-        <GuestbookList />
+      <Suspense key={parsePage(page)} fallback={<GuestbookListSkeleton />}>
+        <GuestbookList page={parsePage(page)} />
       </Suspense>
     </div>
   );

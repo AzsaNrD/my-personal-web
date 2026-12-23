@@ -7,7 +7,7 @@ export function MessagesHeading({ count }: { count?: number }) {
       </h2>
       {count !== undefined ? (
         <span className="text-muted-foreground font-mono text-xs tabular-nums">
-          {count >= 100 ? '100+' : count} {count === 1 ? 'message' : 'messages'}
+          {count} {count === 1 ? 'message' : 'messages'}
         </span>
       ) : null}
     </div>
