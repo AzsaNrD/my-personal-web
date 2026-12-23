@@ -22,9 +22,6 @@ const current = experience.find((item) => item.current);
 /** "Badan Siber dan Sandi Negara (BSSN)" becomes "BSSN"; names without an acronym stay whole. */
 const shortOrg = (org: string) => /\(([^)]+)\)/.exec(org)?.[1] ?? org;
 
-/** Availability notes shown under the hero; they tell visitors the site takes website work. */
-const OPEN_FOR_WORK = ['Open for website projects', 'Website development services'];
-
 const githubLabel = siteConfig.links.github.replace(/^https?:\/\//, '');
 
 function TerminalLine({
@@ -184,17 +181,6 @@ export async function Hero() {
             </div>
           </Tilt>
         </div>
-      </div>
-
-      <div className="border-border mt-14 flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-3.5 font-mono text-xs tracking-[0.2em] uppercase">
-        <span className="bg-primary ping-dot relative size-1.5 shrink-0 rounded-full" aria-hidden />
-        <span className="text-primary font-medium">{OPEN_FOR_WORK[0]}</span>
-        <span className="text-primary/60 max-sm:hidden" aria-hidden>
-          ◆
-        </span>
-        <span className="text-muted-foreground max-sm:basis-full max-sm:pl-[calc(0.375rem+1rem)]">
-          {OPEN_FOR_WORK[1]}
-        </span>
       </div>
     </section>
   );
