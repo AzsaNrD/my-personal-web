@@ -25,6 +25,8 @@ export const games: Game[] = [
     name: 'Roblox',
     icon: '/icons/roblox.svg',
     identity: '4228557157',
+    identityLabel: 'ID',
+    copyable: true,
     url: 'https://www.roblox.com/users/4228557157/profile',
   },
 ];
