@@ -106,7 +106,7 @@ function EntryItem({
   );
 }
 
-export const GUESTBOOK_PAGE_SIZE = 20;
+export const GUESTBOOK_PAGE_SIZE = 10;
 
 export async function GuestbookList({ page: requestedPage }: { page: number }) {
   const session = await auth();
