@@ -48,7 +48,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-1 md:flex">
           <span
-            className="text-muted-foreground/70 mr-3 hidden items-center gap-2 font-mono text-[11px] tracking-[0.22em] uppercase lg:inline-flex"
+            className="text-muted-foreground mr-3 hidden items-center gap-2 font-mono text-[11px] tracking-[0.22em] uppercase lg:inline-flex"
             aria-hidden
           >
             <span className="bg-primary ping-dot relative size-1.5 rounded-full" />

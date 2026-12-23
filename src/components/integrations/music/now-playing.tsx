@@ -48,7 +48,7 @@ function NowPlayingContent({
   playedAt: Date | null;
 }) {
   if (data === null) {
-    return <span className="text-muted-foreground/80 tracking-wider uppercase">Loading...</span>;
+    return <span className="text-muted-foreground tracking-wider uppercase">Loading...</span>;
   }
   if (!track) {
     return (
@@ -66,7 +66,7 @@ function NowPlayingContent({
           Now playing
         </span>
       ) : (
-        <span className="text-muted-foreground/80 shrink-0 tracking-wider uppercase">
+        <span className="text-muted-foreground shrink-0 tracking-wider uppercase">
           Last played{playedAt ? ` · ${formatRelative(playedAt)}` : ''}
         </span>
       )}

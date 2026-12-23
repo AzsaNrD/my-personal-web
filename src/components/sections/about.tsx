@@ -41,7 +41,10 @@ export function About() {
                 key={skill}
                 className="border-border bg-secondary/50 hover:border-primary/60 hover:bg-primary/10 hover:text-primary group relative overflow-hidden border px-3 py-2.5 font-mono text-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_18px_-6px_var(--glow-strong)]"
               >
-                <span className="text-muted-foreground/40 group-hover:text-primary/70 mr-2 transition-colors">
+                <span
+                  aria-hidden
+                  className="text-muted-foreground/70 group-hover:text-primary mr-2 transition-colors"
+                >
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 {skill}

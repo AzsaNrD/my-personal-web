@@ -69,7 +69,7 @@ export default async function BlogIndexPage() {
                       {post.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="border-primary/25 text-primary/90 bg-primary/5 border px-2 py-0.5 font-mono text-xs"
+                          className="border-primary/25 text-primary bg-primary/5 border px-2 py-0.5 font-mono text-xs"
                         >
                           #{tag}
                         </li>

@@ -50,14 +50,14 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
             {item.description}
           </p>
         ) : null}
-        <div className="text-primary/80 mt-3 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tracking-wider uppercase">
+        <div className="text-primary mt-3 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tracking-wider uppercase">
           {item.period ? <span>{item.period}</span> : null}
           {item.period && item.location ? (
             <span aria-hidden className="text-muted-foreground/50">
               /
             </span>
           ) : null}
-          {item.location ? <span className="text-muted-foreground/80">{item.location}</span> : null}
+          {item.location ? <span className="text-muted-foreground">{item.location}</span> : null}
         </div>
       </div>
     </li>
